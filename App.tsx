@@ -1,30 +1,25 @@
-import { StatusBar } from 'expo-status-bar';
+import { useFonts as useSedgwickAveDisplay, SedgwickAveDisplay_400Regular } from '@expo-google-fonts/sedgwick-ave-display';
+import { useFonts as useSedgwickAve, SedgwickAve_400Regular } from '@expo-google-fonts/sedgwick-ave';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StyleSheet, View } from 'react-native';
-import { useFonts, SedgwickAve_400Regular } from '@expo-google-fonts/sedgwick-ave';
-import { SedgwickAveDisplay_400Regular } from '@expo-google-fonts/sedgwick-ave-display';
-import OnboardingScreen from './src/screens/onboarding/OnboardingScreen';
+import { NavigationContainer } from '@react-navigation/native';
+import { UserProfileProvider } from './src/context/UserProfileContext';
+import RootNavigator from './src/navigation/RootNavigator';
 
 export default function App() {
-  const [fontsLoaded] = useFonts({
-    SedgwickAve_400Regular,
-    SedgwickAveDisplay_400Regular,
-  });
+  const [displayLoaded] = useSedgwickAveDisplay({ SedgwickAveDisplay_400Regular });
+  const [bodyLoaded] = useSedgwickAve({ SedgwickAve_400Regular });
 
-  if (!fontsLoaded) return null;
+  if (!displayLoaded || !bodyLoaded) {
+    return null;
+  }
 
   return (
     <SafeAreaProvider>
-      <OnboardingScreen />
+      <UserProfileProvider>
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      </UserProfileProvider>
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

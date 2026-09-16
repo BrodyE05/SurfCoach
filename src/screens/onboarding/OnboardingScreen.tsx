@@ -11,10 +11,14 @@ import HeightStep from './components/steps/HeightStep';
 import WeightStep from './components/steps/WeightStep';
 import SkillStep from './components/steps/SkillStep';
 import LocationStep from './components/steps/LocationStep';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../navigation/RootNavigator';
 
 const TOTAL_STEPS = 4;
 
-export default function OnboardingScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
+
+export default function OnboardingScreen({ navigation }: Props) {
   const [step, setStep] = useState(1);
 
   const [height, setHeight] = useState('');
@@ -25,7 +29,14 @@ export default function OnboardingScreen() {
   const [region, setRegion] = useState('');
 
   const goBack = () => setStep((s) => Math.max(1, s - 1));
-  const goNext = () => setStep((s) => Math.min(TOTAL_STEPS, s + 1));
+  // This will switch the onboarding process screen out because they should never return to that
+  const goNext = () => {
+    if (step === TOTAL_STEPS) {
+      navigation.replace('MainTabs');
+    } else {
+      setStep((s) => s + 1);
+    }
+  };
 
   //Determines if the user can proceed to the next step
   const canContinue = [
