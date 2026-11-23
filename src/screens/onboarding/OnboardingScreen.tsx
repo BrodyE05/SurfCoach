@@ -2,7 +2,7 @@
 /* This is for using all of those building blocks like BackButton, ProgressBar, and Button 
 and arranging the building blocks around the step content.*/
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, StyleSheet, ScrollView, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { lightColors as colors } from '../../theme/colors';
 import { Button, ProgressBar } from '../../ui';
@@ -32,6 +32,8 @@ export default function OnboardingScreen({ navigation }: Props) {
   // This will switch the onboarding process screen out because they should never return to that
   const goNext = () => {
     if (step === TOTAL_STEPS) {
+      // .replace (not .push) swaps Onboarding OUT of the stack entirely,
+      // so the back gesture can never return to it once complete.
       navigation.replace('MainTabs');
     } else {
       setStep((s) => s + 1);

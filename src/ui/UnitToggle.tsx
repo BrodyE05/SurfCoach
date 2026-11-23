@@ -1,4 +1,4 @@
-// src/screens/onboarding/components/UnitToggle.tsx
+// src/ui/UnitToggle.tsx
 // To switch between a list of differnt displayed options like ft vs cm or beg vs inter
 
 import React from 'react';

@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { lightColors as colors } from '../../../../theme/colors';
 import { fonts } from '../../../../theme/typography';
-import UnitToggle from '../../../../ui/UnitToggle';
+import { UnitToggle } from '../../../../ui';
 
 interface HeightStepProps {
   value: string;

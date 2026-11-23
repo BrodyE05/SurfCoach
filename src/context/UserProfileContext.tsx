@@ -2,19 +2,15 @@
 //This carries the user profile data across the app until the app is closed or logged out
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
+import type { UserProfile } from '../types';
 
-export interface UserProfile {
-  height: string;
-  weight: string;
-  skill: 'Beginner' | 'Intermediate' | 'Expert' | '';
-  region: string;
-}
+type EmptyUserProfile = Omit<UserProfile, 'skill'> & { skill: UserProfile['skill'] | '' };
 
-const EMPTY_PROFILE: UserProfile = { height: '', weight: '', skill: '', region: '' };
+const EMPTY_PROFILE: EmptyUserProfile = { height: '', weight: '', skill: '', region: '' };
 
 interface UserProfileContextValue {
-  profile: UserProfile;
-  setProfile: (profile: UserProfile) => void;
+  profile: EmptyUserProfile;
+  setProfile: (profile: EmptyUserProfile) => void;
 }
 
 const UserProfileContext = createContext<UserProfileContextValue | undefined>(undefined);
@@ -22,7 +18,7 @@ const UserProfileContext = createContext<UserProfileContextValue | undefined>(un
 // Wraps the whole app (used in App.tsx). Anything rendered INSIDE this
 // component can call useUserProfile() below to read/write the profile.
 export function UserProfileProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfile] = useState<UserProfile>(EMPTY_PROFILE);
+  const [profile, setProfile] = useState<EmptyUserProfile>(EMPTY_PROFILE);
 
   return (
     <UserProfileContext.Provider value={{ profile, setProfile }}>
