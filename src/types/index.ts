@@ -1,4 +1,4 @@
-// This is a type (struct in c++) for the user profile
+// This is a type for the user profile
 export interface UserProfile {
     height: string;
     weight: string;
