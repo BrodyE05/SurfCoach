@@ -37,6 +37,7 @@ const sand = {
     accentSurface: wave.pale,
     buttonBg: sand[700],
     buttonText: sand[50],
+    error: '#b3261e',
   };
   
   // For dark mode
