@@ -2,7 +2,7 @@
 /* This is for using all of those building blocks like BackButton, ProgressBar, and Button 
 and arranging the building blocks around the step content.*/
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { lightColors as colors } from '../../theme/colors';
 import { Button, ProgressBar } from '../../ui';
@@ -11,14 +11,20 @@ import HeightStep from './components/steps/HeightStep';
 import WeightStep from './components/steps/WeightStep';
 import SkillStep from './components/steps/SkillStep';
 import LocationStep from './components/steps/LocationStep';
+import { useAuth } from '../../context/AuthContext';
+import { saveProfile, Profile } from '../../services/profile';
+import { heightToCm, weightToKg } from '../../utils/units';
+import { fonts } from '../../theme/typography'; 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
+
 
 const TOTAL_STEPS = 4;
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
 export default function OnboardingScreen({ navigation }: Props) {
+  const { session } = useAuth();
   const [step, setStep] = useState(1);
 
   const [height, setHeight] = useState('');
@@ -28,13 +34,43 @@ export default function OnboardingScreen({ navigation }: Props) {
   const [skill, setSkill] = useState('');
   const [region, setRegion] = useState('');
 
+  // Saving state for the final step
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const goBack = () => setStep((s) => Math.max(1, s - 1));
-  // This will switch the onboarding process screen out because they should never return to that
-  const goNext = () => {
-    if (step === TOTAL_STEPS) {
+
+  // Last step only: convert units, save to the API, then enter the app
+  const finish = async () => {
+    const heightCm = heightToCm(height, heightUnit);
+    const weightKg = weightToKg(weight, weightUnit);
+    if (heightCm === null || weightKg === null || !session) {
+      setError('Check your height and weight.');
+      return;
+    }
+    setError(null);
+    setSaving(true);
+    try {
+      await saveProfile(session.token, {
+        heightCm,
+        weightKg,
+        skill: skill.toLowerCase() as Profile['skill'], // "Beginner" -> "beginner"
+        region: region.trim(),
+      });
       // .replace (not .push) swaps Onboarding OUT of the stack entirely,
       // so the back gesture can never return to it once complete.
       navigation.replace('MainTabs');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // This will switch the onboarding process screen out because they should never return to that
+  const goNext = () => {
+    if (step === TOTAL_STEPS) {
+      finish();
     } else {
       setStep((s) => s + 1);
     }
@@ -91,10 +127,12 @@ export default function OnboardingScreen({ navigation }: Props) {
         </ScrollView>
 
         <View style={styles.bottomBar}>
+          {error && <Text style={styles.error}>{error}</Text>}
           <Button
             label={step === TOTAL_STEPS ? 'Start Surfing →' : 'Continue'}
             onPress={goNext}
             disabled={!canContinue}
+            loading={saving}
           />
         </View>
       </SafeAreaView>
@@ -125,5 +163,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 40,
     paddingTop: 16,
+  },
+  error: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.error,
+    marginBottom: 12,
   },
 });
