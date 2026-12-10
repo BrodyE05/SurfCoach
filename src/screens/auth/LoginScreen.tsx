@@ -14,14 +14,17 @@ import { Button } from '../../ui';
 import { lightColors as colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { login } from '../../services/auth';
+import { useAuth } from '../../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
 export default function LoginScreen({ navigation }: Props) {
+  //Hooks and state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const { signIn } = useAuth();
 
   const handleLogin = async () => {
     // Login only checks that both fields are filled. Format and length rules
@@ -33,10 +36,10 @@ export default function LoginScreen({ navigation }: Props) {
     setError(null);
     setLoading(true);
     try {
-      await login(email.trim(), password);
-      // An existing user has already onboarded, so go straight to the app.
-      // (Later the backend will tell us whether onboarding is finished.)
-      navigation.replace('MainTabs');
+      const result = await login(email.trim(), password);
+      await signIn({ userId: result.userId, token: result.token });
+      // No navigation call: signIn changes the session and the navigator swaps
+      // to the logged-in screens on its own.
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Try again.');
     } finally {

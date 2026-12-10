@@ -21,6 +21,7 @@ import { Button } from '../../ui';
 import { lightColors as colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { signup } from '../../services/auth';
+import { useAuth } from '../../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Signup'>;
 
@@ -34,6 +35,7 @@ export default function SignupScreen({ navigation }: Props) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const { signIn } = useAuth();
 
   // Returns an error message, or null if the form is valid.
   const validate = (): string | null => {
@@ -52,9 +54,8 @@ export default function SignupScreen({ navigation }: Props) {
     setError(null);
     setLoading(true); // Button shows its loading state, blocking double taps
     try {
-      await signup(email.trim(), password);
-      // .replace so the back gesture can't return to Signup.
-      navigation.replace('Onboarding');
+      const result = await signup(email.trim(), password);
+      await signIn({ userId: result.userId, token: result.token });
     } catch (e) {
       // The service throws Error('Email already in use') etc.
       setError(e instanceof Error ? e.message : 'Something went wrong. Try again.');
