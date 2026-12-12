@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/nunito": "^0.4.2",
     "@expo-google-fonts/sedgwick-ave": "^0.4.1",
     "@expo-google-fonts/sedgwick-ave-display": "^0.4.1",
     "@expo/vector-icons": "^15.1.1",
