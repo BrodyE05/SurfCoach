@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   error: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 14,
     color: colors.error,
     marginBottom: 12,

@@ -14,5 +14,5 @@ export default function SpotsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
-  text: { fontFamily: fonts.body, fontSize: 18, color: colors.textSecondary },
+  text: { fontFamily: fonts.text, fontSize: 18, color: colors.textSecondary },
 });

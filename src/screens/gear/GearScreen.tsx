@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   centered: { alignItems: 'center', justifyContent: 'center', padding: 24 },
 
   message: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 18,
     color: colors.textSecondary,
     textAlign: 'center',
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   subtitle: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 16,
     color: colors.textSecondary,
   },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   list: { flex: 1, marginTop: 8 },
   pageContent: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 },
   optionLabel: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 14,
     color: colors.textSecondary,
     marginBottom: 10,
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   tileLabel: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 13,
     letterSpacing: 1.5,
     color: colors.textSecondary,
@@ -278,12 +278,12 @@ const styles = StyleSheet.create({
     color: colors.accent,
   },
   statLabel: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 14,
     color: colors.textSecondary,
   },
   boardWhy: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 15,
     lineHeight: 21,
     color: colors.textPrimary,
@@ -303,13 +303,13 @@ const styles = StyleSheet.create({
     color: colors.accent,
   },
   cordLabel: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 15,
     color: colors.textPrimary,
     marginBottom: 8,
   },
   why: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 14,
     lineHeight: 20,
     color: colors.textSecondary,

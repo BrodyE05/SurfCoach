@@ -1,6 +1,6 @@
 // src/screens/auth/SignupScreen.tsx
 // Creates an account (email + password). On success, goes to Onboarding.
-// Font rule: headings use fonts.display, everything else fonts.body.
+// Font rule: Sedgwick for headings (fonts.display), buttons, and big numbers (fonts.body). Nunito for readable copy (fonts.text, fonts.textBold).
 
 import React, { useState } from 'react';
 import {
@@ -131,20 +131,20 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   subtitle: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 16,
     color: colors.textSecondary,
     marginBottom: 32,
   },
   label: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 14,
     color: colors.textPrimary,
     marginBottom: 6,
   },
   // TextInput does not inherit fonts, so fontFamily is set here explicitly.
   input: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 16,
     color: colors.textPrimary,
     backgroundColor: colors.surface,
@@ -156,13 +156,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   error: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     fontSize: 14,
     color: colors.error,
     marginBottom: 16,
   },
   buttonWrap: { marginTop: 8 },
   switchRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
-switchText: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
-linkBold: { fontFamily: fonts.body, fontSize: 14, color: colors.accent },
+switchText: { fontFamily: fonts.text, fontSize: 14, color: colors.textSecondary },
+linkBold: { fontFamily: fonts.textBold, fontSize: 14, color: colors.accent },
 });

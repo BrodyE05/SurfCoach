@@ -55,7 +55,7 @@ export default function SkillStep({ value, onChange }: SkillStepProps) {
 const styles = StyleSheet.create({
   stepLabel: {
     fontSize: 14,
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
     color: colors.accent,
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   subheading: {
     fontSize: 16,
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     color: colors.textSecondary,
     lineHeight: 22,
     marginBottom: 24,

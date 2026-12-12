@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 15,
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     color: colors.textSecondary,
     lineHeight: 20,
   },

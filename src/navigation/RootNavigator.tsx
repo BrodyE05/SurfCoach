@@ -96,5 +96,5 @@ export default function RootNavigator() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background, padding: 24 },
-  text: { fontFamily: fonts.body, fontSize: 16, color: colors.textPrimary, marginBottom: 16 },
+  text: { fontFamily: fonts.text, fontSize: 16, color: colors.textPrimary, marginBottom: 16 },
 });

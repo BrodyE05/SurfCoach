@@ -51,7 +51,7 @@ export default function LocationStep({ value, onChange }: LocationStepProps) {
 const styles = StyleSheet.create({
   stepLabel: {
     fontSize: 14,
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
     color: colors.accent,
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   },
   subheading: {
     fontSize: 16,
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     color: colors.textSecondary,
     lineHeight: 22,
     marginBottom: 24,
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   },
   dividerText: {
     fontSize: 13,
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     color: colors.textSecondary,
   },
   input: {
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
     fontSize: 20,
-    fontFamily: fonts.body,
+    fontFamily: fonts.text,
     color: colors.textPrimary,
   },
 });
