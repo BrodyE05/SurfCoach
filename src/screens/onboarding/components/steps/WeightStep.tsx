@@ -1,11 +1,11 @@
 // src/screens/onboarding/components/steps/WeightStep.tsx
-// Step 2 of the onboarding process collecting the user weight
+// Step 2 of the onboarding process, collecting the user's weight
 
 import React from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { lightColors as colors } from '../../../../theme/colors';
 import { fonts } from '../../../../theme/typography';
-import { UnitToggle } from '../../../../ui';
+import { WeightInput } from '../../../../ui';
 
 interface WeightStepProps {
   value: string;
@@ -23,19 +23,11 @@ export default function WeightStep({ value, onChange, unit, onUnitChange }: Weig
         Board volume is sized from your weight, the single most important sizing factor.
       </Text>
 
-      <UnitToggle
-        options={['lb', 'kg']}
-        value={unit}
-        onChange={(v) => onUnitChange(v as 'lb' | 'kg')}
-      />
-
-      <TextInput
+      <WeightInput
         value={value}
-        onChangeText={onChange}
-        placeholder={unit === 'lb' ? '165' : '75'}
-        placeholderTextColor={colors.textSecondary}
-        keyboardType="number-pad"
-        style={styles.input}
+        onChange={onChange}
+        unit={unit}
+        onUnitChange={onUnitChange}
       />
     </View>
   );
@@ -63,17 +55,5 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     lineHeight: 22,
     marginBottom: 24,
-  },
-  input: {
-    width: '100%',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    fontSize: 24,
-    fontFamily: fonts.text,
-    color: colors.textPrimary,
   },
 });
