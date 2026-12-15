@@ -14,6 +14,7 @@ import LocationStep from './components/steps/LocationStep';
 import { useAuth } from '../../context/AuthContext';
 import { saveProfile, Profile } from '../../services/profile';
 import { heightToCm, weightToKg } from '../../utils/units';
+import { findRegion } from '../../utils/regions';
 import { fonts } from '../../theme/typography'; 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
@@ -55,7 +56,7 @@ export default function OnboardingScreen({ navigation }: Props) {
         heightCm,
         weightKg,
         skill: skill.toLowerCase() as Profile['skill'], // "Beginner" -> "beginner"
-        region: region.trim(),
+        region: findRegion(region)?.name ?? region.trim(),
       });
       // .replace (not .push) swaps Onboarding OUT of the stack entirely,
       // so the back gesture can never return to it once complete.
@@ -81,7 +82,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     height.trim() !== '',
     weight.trim() !== '',
     skill !== '',
-    region.trim() !== '',
+    findRegion(region) !== null,
   ][step - 1];
 
   //Displays the content for the current step which is height

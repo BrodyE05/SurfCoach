@@ -6,11 +6,12 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 import { lightColors as colors } from '../../../theme/colors';
 import { fonts } from '../../../theme/typography';
-import { HeightInput, UnitToggle, WeightInput } from '../../../ui';
+import { HeightInput, RegionPicker, UnitToggle, WeightInput } from '../../../ui';
 import { saveProfile, Profile } from '../../../services/profile';
 import { updateName, User } from '../../../services/user';
 import { heightToCm, weightToKg } from '../../../utils/units';
 import { formatHeight, formatSkill, kgToLb } from '../../../utils/profile';
+import { findRegion } from '../../../utils/regions';
 import EditSheet from './EditSheet';
 
 export type EditableField = 'name' | 'height' | 'weight' | 'skill' | 'region';
@@ -61,7 +62,7 @@ export default function ProfileEditor({
     setWeight(String(kgToLb(profile.weightKg)));
     setWeightUnit('lb');
     setSkill(formatSkill(profile.skill));
-    setRegion(profile.region);
+    setRegion(findRegion(profile.region)?.name ?? '');
     setError(null);
   }, [field, user, profile]);
 
@@ -74,7 +75,7 @@ export default function ProfileEditor({
           ? weight.trim() !== ''
           : field === 'skill'
             ? skill !== ''
-            : region.trim() !== '';
+            : findRegion(region) !== null;
 
   const handleSave = async () => {
     if (field === null) return;
@@ -110,12 +111,12 @@ export default function ProfileEditor({
       } else if (field === 'skill') {
         updated.skill = skill.toLowerCase() as Profile['skill']; // "Beginner" -> "beginner"
       } else {
-        const trimmed = region.trim();
-        if (trimmed === '' || trimmed.length > 100) {
-          setError('Enter your region (100 characters or fewer).');
+        const match = findRegion(region);
+        if (!match) {
+          setError('Pick a region SurfCoach covers.');
           return;
         }
-        updated.region = trimmed;
+        updated.region = match.name;
       }
 
       save = () => saveProfile(token, updated);
@@ -178,16 +179,7 @@ export default function ProfileEditor({
         <UnitToggle options={SKILL_OPTIONS} value={skill} onChange={setSkill} />
       )}
 
-      {field === 'region' && (
-        <TextInput
-          value={region}
-          onChangeText={setRegion}
-          placeholder="Oceanside, CA"
-          placeholderTextColor={colors.textSecondary}
-          maxLength={100}
-          style={styles.input}
-        />
-      )}
+      {field === 'region' && <RegionPicker value={region} onChange={setRegion} />}
     </EditSheet>
   );
 }
