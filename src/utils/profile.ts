@@ -34,3 +34,8 @@ export function getInitials(name: string): string {
   const last = words.length > 1 ? Array.from(words[words.length - 1])[0] : '';
   return (first + last).toUpperCase();
 }
+
+// 72.5 -> 160
+export function kgToLb(kg: number): number {
+    return Math.round(kg * LB_PER_KG);
+  }

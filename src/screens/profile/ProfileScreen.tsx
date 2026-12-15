@@ -23,6 +23,7 @@ import {
   getInitials,
 } from '../../utils/profile';
 import { Button } from '../../ui';
+import ProfileEditor, { EditableField } from './components/ProfileEditor';
 
 type ErrorKind = 'offline' | 'other';
 
@@ -31,17 +32,25 @@ const ERROR_MESSAGES: Record<ErrorKind, string> = {
   other: 'Something went wrong loading your profile.',
 };
 
-type StatTileProps = { label: string; value: string; sub?: string };
+type StatTileProps = {
+  label: string;
+  value: string;
+  sub?: string;
+  onPress: () => void;
+};
 
-function StatTile({ label, value, sub }: StatTileProps) {
+function StatTile({ label, value, sub, onPress }: StatTileProps) {
   return (
-    <View style={styles.tile}>
-      <Text style={styles.tileLabel}>{label}</Text>
-      <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
-      {sub ? <Text style={styles.tileSub}>{sub}</Text> : null}
-    </View>
+    <TouchableOpacity style={styles.tile} onPress={onPress} activeOpacity={0.7}>
+      <View style={styles.tileTop}>
+        <Text style={styles.tileLabel}>{label}</Text>
+        <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>
+          {value}
+        </Text>
+        {sub ? <Text style={styles.tileSub}>{sub}</Text> : null}
+      </View>
+      <Text style={styles.tileAction}>Change</Text>
+    </TouchableOpacity>
   );
 }
 
@@ -51,6 +60,7 @@ export default function ProfileScreen() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ErrorKind | null>(null);
+  const [editing, setEditing] = useState<EditableField | null>(null);
 
   const token = session?.token;
 
@@ -134,14 +144,24 @@ export default function ProfileScreen() {
             </Text>
             {profile && (
               <View style={styles.metaRow}>
-                <Text style={styles.region} numberOfLines={1}>
-                  {profile.region}
-                </Text>
-                <View style={styles.badge}>
+                <TouchableOpacity
+                  style={styles.regionTap}
+                  onPress={() => setEditing('region')}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.region} numberOfLines={1}>
+                    {profile.region}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.badge}
+                  onPress={() => setEditing('skill')}
+                  activeOpacity={0.7}
+                >
                   <Text style={styles.badgeText}>
                     {profile.skill.toUpperCase()}
                   </Text>
-                </View>
+                </TouchableOpacity>
               </View>
             )}
           </View>
@@ -156,13 +176,19 @@ export default function ProfileScreen() {
                 label="Height"
                 value={formatHeight(profile.heightCm).primary}
                 sub={formatHeight(profile.heightCm).secondary}
+                onPress={() => setEditing('height')}
               />
               <StatTile
                 label="Weight"
                 value={formatWeight(profile.weightKg).primary}
                 sub={formatWeight(profile.weightKg).secondary}
+                onPress={() => setEditing('weight')}
               />
-              <StatTile label="Skill" value={formatSkill(profile.skill)} />
+              <StatTile
+                label="Skill"
+                value={formatSkill(profile.skill)}
+                onPress={() => setEditing('skill')}
+              />
             </View>
           ) : (
             <Text style={styles.message}>No profile saved yet.</Text>
@@ -173,6 +199,19 @@ export default function ProfileScreen() {
           <Button label="Log Out" variant="danger" onPress={confirmLogOut} />
         </View>
       </ScrollView>
+
+      {profile && token && (
+        <ProfileEditor
+          field={editing}
+          profile={profile}
+          token={token}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -202,7 +241,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 14,
   },
-  avatarText: { fontFamily: fonts.body, fontSize: 26, color: colors.accent },
+  avatarText: {
+    fontFamily: fonts.body,
+    fontSize: 26,
+    lineHeight: 34,
+    color: colors.accent,
+  },
   identityText: { flex: 1 },
   name: {
     fontFamily: fonts.body,
@@ -217,8 +261,8 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 4,
   },
+  regionTap: { flexShrink: 1 },
   region: {
-    flexShrink: 1,
     fontFamily: fonts.textBold,
     fontSize: 17,
     color: colors.textSecondary,
@@ -248,6 +292,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontFamily: fonts.body,
     fontSize: 20,
+    lineHeight: 28,
     color: colors.textPrimary,
     marginBottom: 14,
   },
@@ -262,8 +307,9 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 8,
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
   },
+  tileTop: { alignItems: 'center' },
   tileLabel: {
     fontFamily: fonts.text,
     fontSize: 12,
@@ -272,12 +318,25 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     marginBottom: 4,
   },
-  tileValue: { fontFamily: fonts.body, fontSize: 22, color: colors.textPrimary },
+  tileValue: {
+    fontFamily: fonts.body,
+    fontSize: 22,
+    lineHeight: 30,
+    color: colors.textPrimary,
+  },
   tileSub: {
     fontFamily: fonts.text,
     fontSize: 13,
     color: colors.textSecondary,
     marginTop: 2,
+  },
+  tileAction: {
+    fontFamily: fonts.textBold,
+    fontSize: 11,
+    letterSpacing: 1,
+    color: colors.accent,
+    textTransform: 'uppercase',
+    marginTop: 10,
   },
 
   logOutWrap: { marginTop: 8 },

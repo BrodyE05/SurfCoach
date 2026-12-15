@@ -267,6 +267,7 @@ const styles = StyleSheet.create({
   boardType: {
     fontFamily: fonts.body,
     fontSize: 28,
+    lineHeight: 42,
     color: colors.textPrimary,
     marginBottom: 14,
   },
@@ -275,6 +276,7 @@ const styles = StyleSheet.create({
   statValue: {
     fontFamily: fonts.body,
     fontSize: 28,
+    lineHeight: 38,
     color: colors.accent,
   },
   statLabel: {
@@ -294,12 +296,14 @@ const styles = StyleSheet.create({
   finsValue: {
     fontFamily: fonts.body,
     fontSize: 20,
+    lineHeight: 28,
     color: colors.textPrimary,
     marginBottom: 8,
   },
   leashValue: {
     fontFamily: fonts.body,
     fontSize: 34,
+    lineHeight: 46,
     color: colors.accent,
   },
   cordLabel: {
