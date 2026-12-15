@@ -1,5 +1,5 @@
 // src/screens/auth/SignupScreen.tsx
-// Creates an account (email + password). On success, goes to Onboarding.
+// Creates an account (name, email + password). On success, goes to Onboarding.
 // Font rule: Sedgwick for headings (fonts.display), buttons, and big numbers (fonts.body). Nunito for readable copy (fonts.text, fonts.textBold).
 
 import React, { useState } from 'react';
@@ -31,6 +31,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SignupScreen({ navigation }: Props) {
   // Controlled inputs: React state is the single source of truth for what's typed.
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -39,11 +40,14 @@ export default function SignupScreen({ navigation }: Props) {
 
   // Returns an error message, or null if the form is valid.
   const validate = (): string | null => {
+    if (name.trim() === '') return 'Enter your name.';
+    if (name.trim().length > 50) return 'Name must be 50 characters or fewer.';
     if (!EMAIL_PATTERN.test(email.trim())) return 'Enter a valid email address.';
     if (password.length < 8) return 'Password must be at least 8 characters.';
     return null;
   };
 
+  // Handles the signup process.
   const handleSignup = async () => {
     const problem = validate();
     if (problem) {
@@ -54,7 +58,7 @@ export default function SignupScreen({ navigation }: Props) {
     setError(null);
     setLoading(true); // Button shows its loading state, blocking double taps
     try {
-      const result = await signup(email.trim(), password);
+      const result = await signup(email.trim(), password, name.trim());
       await signIn({ userId: result.userId, token: result.token });
     } catch (e) {
       // The service throws Error('Email already in use') etc.
@@ -75,7 +79,19 @@ export default function SignupScreen({ navigation }: Props) {
           keyboardShouldPersistTaps="handled"
         >
           <Text style={styles.title}>Create your account</Text>
-          <Text style={styles.subtitle}>Sign up to get gear and spots matched to you.</Text>
+          <Text style={styles.subtitle}>Sign up to get gear and spots matched to you</Text>
+          
+          <Text style={styles.label}>Name</Text>
+          <TextInput
+            style={styles.input}
+            value={name}
+            onChangeText={setName}
+            placeholder="What should we call you?"
+            placeholderTextColor={colors.textSecondary}
+            autoCapitalize="words"
+            autoCorrect={false}
+            maxLength={50}
+          />
 
           <Text style={styles.label}>Email</Text>
           <TextInput

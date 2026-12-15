@@ -1,9 +1,7 @@
 // src/services/auth.ts
 // All account-related network calls live here. Screens call these functions
-// and never touch fetch directly. For now signup() is a STUB: it fakes the
-// server so we can build and test the Signup screen before the backend exists.
-// Later only the body of this function changes; its signature stays the same,
-// so SignupScreen won't need to change.
+// and never touch fetch directly. signup() and login() call the real API;
+// requestPasswordReset() is still a stub until the email flow is built.
 import { post } from './api';
 // The shape of a successful signup. Matches the planned API response
 // (user_id and access_token), converted to camelCase for the app.
@@ -34,8 +32,8 @@ function toAuthResult(r: AuthResponse): AuthResult {
   }
   
   // POST /auth/signup
-  export async function signup(email: string, password: string): Promise<AuthResult> {
-    return toAuthResult(await post<AuthResponse>('/auth/signup', { email, password }));
+  export async function signup(email: string, password: string, name: string): Promise<AuthResult> {
+    return toAuthResult(await post<AuthResponse>('/auth/signup', { email, password, name }));
   }
   
   // POST /auth/login
