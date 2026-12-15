@@ -1,5 +1,6 @@
 // src/screens/profile/components/ProfileEditor.tsx
-// Edits one profile field at a time inside an EditSheet.
+// Edits one field at a time inside an EditSheet: the name (users table)
+// or a surf profile field (profiles table).
 
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
@@ -7,13 +8,15 @@ import { lightColors as colors } from '../../../theme/colors';
 import { fonts } from '../../../theme/typography';
 import { HeightInput, UnitToggle, WeightInput } from '../../../ui';
 import { saveProfile, Profile } from '../../../services/profile';
+import { updateName, User } from '../../../services/user';
 import { heightToCm, weightToKg } from '../../../utils/units';
 import { formatHeight, formatSkill, kgToLb } from '../../../utils/profile';
 import EditSheet from './EditSheet';
 
-export type EditableField = 'height' | 'weight' | 'skill' | 'region';
+export type EditableField = 'name' | 'height' | 'weight' | 'skill' | 'region';
 
 const TITLES: Record<EditableField, string> = {
+  name: 'Edit name',
   height: 'Edit height',
   weight: 'Edit weight',
   skill: 'Edit skill level',
@@ -24,6 +27,7 @@ const SKILL_OPTIONS = ['Beginner', 'Intermediate', 'Expert'];
 
 interface ProfileEditorProps {
   field: EditableField | null; // null = sheet closed
+  user: User;
   profile: Profile;
   token: string;
   onClose: () => void;
@@ -32,11 +36,13 @@ interface ProfileEditorProps {
 
 export default function ProfileEditor({
   field,
+  user,
   profile,
   token,
   onClose,
   onSaved,
 }: ProfileEditorProps) {
+  const [name, setName] = useState('');
   const [height, setHeight] = useState('');
   const [heightUnit, setHeightUnit] = useState<'ft' | 'cm'>('ft');
   const [weight, setWeight] = useState('');
@@ -49,6 +55,7 @@ export default function ProfileEditor({
   // Every time a sheet opens, start from the saved values
   useEffect(() => {
     if (field === null) return;
+    setName(user.name);
     setHeight(formatHeight(profile.heightCm).primary);
     setHeightUnit('ft');
     setWeight(String(kgToLb(profile.weightKg)));
@@ -56,52 +63,68 @@ export default function ProfileEditor({
     setSkill(formatSkill(profile.skill));
     setRegion(profile.region);
     setError(null);
-  }, [field, profile]);
+  }, [field, user, profile]);
 
   const canSave =
-    field === 'height'
-      ? height.trim() !== ''
-      : field === 'weight'
-        ? weight.trim() !== ''
-        : field === 'skill'
-          ? skill !== ''
-          : region.trim() !== '';
+    field === 'name'
+      ? name.trim() !== ''
+      : field === 'height'
+        ? height.trim() !== ''
+        : field === 'weight'
+          ? weight.trim() !== ''
+          : field === 'skill'
+            ? skill !== ''
+            : region.trim() !== '';
 
   const handleSave = async () => {
     if (field === null) return;
 
-    // Start from the saved profile and change only the field being edited
-    const updated: Profile = { ...profile };
+    // Each branch validates, then sets `save` to the API call to run
+    let save: () => Promise<unknown>;
 
-    if (field === 'height') {
-      const cm = heightToCm(height, heightUnit);
-      if (cm === null || cm < 100 || cm > 250) {
-        setError('Check your height.');
+    if (field === 'name') {
+      const trimmed = name.trim();
+      if (trimmed === '' || trimmed.length > 50) {
+        setError('Enter a name (50 characters or fewer).');
         return;
       }
-      updated.heightCm = cm;
-    } else if (field === 'weight') {
-      const kg = weightToKg(weight, weightUnit);
-      if (kg === null || kg < 30 || kg > 250) {
-        setError('Check your weight.');
-        return;
-      }
-      updated.weightKg = kg;
-    } else if (field === 'skill') {
-      updated.skill = skill.toLowerCase() as Profile['skill']; // "Beginner" -> "beginner"
+      save = () => updateName(token, trimmed);
     } else {
-      const trimmed = region.trim();
-      if (trimmed === '' || trimmed.length > 100) {
-        setError('Enter your region (100 characters or fewer).');
-        return;
+      // Start from the saved profile and change only the field being edited
+      const updated: Profile = { ...profile };
+
+      if (field === 'height') {
+        const cm = heightToCm(height, heightUnit);
+        if (cm === null || cm < 100 || cm > 250) {
+          setError('Check your height.');
+          return;
+        }
+        updated.heightCm = cm;
+      } else if (field === 'weight') {
+        const kg = weightToKg(weight, weightUnit);
+        if (kg === null || kg < 30 || kg > 250) {
+          setError('Check your weight.');
+          return;
+        }
+        updated.weightKg = kg;
+      } else if (field === 'skill') {
+        updated.skill = skill.toLowerCase() as Profile['skill']; // "Beginner" -> "beginner"
+      } else {
+        const trimmed = region.trim();
+        if (trimmed === '' || trimmed.length > 100) {
+          setError('Enter your region (100 characters or fewer).');
+          return;
+        }
+        updated.region = trimmed;
       }
-      updated.region = trimmed;
+
+      save = () => saveProfile(token, updated);
     }
 
     setError(null);
     setSaving(true);
     try {
-      await saveProfile(token, updated);
+      await save();
       onSaved();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Try again.');
@@ -120,6 +143,19 @@ export default function ProfileEditor({
       canSave={canSave}
       error={error}
     >
+      {field === 'name' && (
+        <TextInput
+          value={name}
+          onChangeText={setName}
+          placeholder="What should we call you?"
+          placeholderTextColor={colors.textSecondary}
+          autoCapitalize="words"
+          autoCorrect={false}
+          maxLength={50}
+          style={styles.input}
+        />
+      )}
+
       {field === 'height' && (
         <HeightInput
           value={height}

@@ -133,7 +133,7 @@ export default function ProfileScreen() {
       >
         <Text style={styles.title}>Profile</Text>
 
-        {/* Identity: avatar, name on top, region + skill bubble side by side below */}
+        {/* Identity: avatar; name, Change button, then region + skill bubble below */}
         <View style={styles.identity}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{getInitials(user.name)}</Text>
@@ -142,6 +142,14 @@ export default function ProfileScreen() {
             <Text style={styles.name} numberOfLines={1}>
               {user.name}
             </Text>
+            <TouchableOpacity
+              style={styles.changeTap}
+              onPress={() => setEditing('name')}
+              activeOpacity={0.7}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Text style={styles.changeLink}>Change</Text>
+            </TouchableOpacity>
             {profile && (
               <View style={styles.metaRow}>
                 <TouchableOpacity
@@ -203,6 +211,7 @@ export default function ProfileScreen() {
       {profile && token && (
         <ProfileEditor
           field={editing}
+          user={user}
           profile={profile}
           token={token}
           onClose={() => setEditing(null)}
@@ -231,20 +240,20 @@ const styles = StyleSheet.create({
 
   identity: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   avatar: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
+    width: 92,
+    height: 92,
+    borderRadius: 46,
     backgroundColor: colors.accentSurface,
     borderWidth: 2,
     borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 14,
+    marginRight: 16,
   },
   avatarText: {
     fontFamily: fonts.body,
-    fontSize: 26,
-    lineHeight: 34,
+    fontSize: 36,
+    lineHeight: 52,
     color: colors.accent,
   },
   identityText: { flex: 1 },
@@ -253,6 +262,14 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 38,
     color: colors.textPrimary,
+  },
+  changeTap: { alignSelf: 'flex-start' },
+  changeLink: {
+    fontFamily: fonts.textBold,
+    fontSize: 11,
+    letterSpacing: 1,
+    color: colors.accent,
+    textTransform: 'uppercase',
   },
   // Holds the region and the skill bubble so they sit side by side
   metaRow: {

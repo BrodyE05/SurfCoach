@@ -1,4 +1,4 @@
-import { get } from './api';
+import { get, patch } from './api';
 
 export type User = {
   id: string;
@@ -10,4 +10,8 @@ export type User = {
 // so no snake_case to camelCase conversion is needed here.
 export async function getMe(token: string): Promise<User> {
   return get<User>('/users/me', token);
+}
+
+export async function updateName(token: string, name: string): Promise<User> {
+  return patch<User>('/users/me', { name }, token);
 }

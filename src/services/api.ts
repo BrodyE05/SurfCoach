@@ -14,7 +14,7 @@ export class ApiError extends Error {
 }
 
 async function request<T>(
-  method: 'GET' | 'POST' | 'PUT',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH',
   path: string,
   body?: unknown,
   token?: string,
@@ -54,3 +54,4 @@ async function request<T>(
 export const get = <T>(path: string, token?: string) => request<T>('GET', path, undefined, token);
 export const post = <T>(path: string, body: unknown, token?: string) => request<T>('POST', path, body, token);
 export const put = <T>(path: string, body: unknown, token?: string) => request<T>('PUT', path, body, token);
+export const patch = <T>(path: string, body: unknown, token?: string) => request<T>('PATCH', path, body, token);
