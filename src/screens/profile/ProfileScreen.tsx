@@ -2,8 +2,10 @@ import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,8 +14,14 @@ import { lightColors as colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError } from '../../services/api';
+import { getMe, User } from '../../services/user';
 import { getProfile, Profile } from '../../services/profile';
-import { formatHeight, formatWeight, formatSkill } from '../../utils/profile';
+import {
+  formatHeight,
+  formatWeight,
+  formatSkill,
+  getInitials,
+} from '../../utils/profile';
 import { Button } from '../../ui';
 
 type ErrorKind = 'offline' | 'other';
@@ -23,19 +31,23 @@ const ERROR_MESSAGES: Record<ErrorKind, string> = {
   other: 'Something went wrong loading your profile.',
 };
 
-type RowProps = { label: string; value: string; last?: boolean };
+type StatTileProps = { label: string; value: string; sub?: string };
 
-function Row({ label, value, last }: RowProps) {
+function StatTile({ label, value, sub }: StatTileProps) {
   return (
-    <View style={[styles.row, !last && styles.rowDivider]}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
+    <View style={styles.tile}>
+      <Text style={styles.tileLabel}>{label}</Text>
+      <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      {sub ? <Text style={styles.tileSub}>{sub}</Text> : null}
     </View>
   );
 }
 
 export default function ProfileScreen() {
   const { session, signOut } = useAuth();
+  const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ErrorKind | null>(null);
@@ -45,7 +57,10 @@ export default function ProfileScreen() {
   const load = useCallback(async () => {
     if (!token) return;
     try {
-      setProfile(await getProfile(token));
+      // Account info (users table) and surf stats (profiles table), in parallel
+      const [me, prof] = await Promise.all([getMe(token), getProfile(token)]);
+      setUser(me);
+      setProfile(prof);
       setError(null);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
@@ -77,78 +92,149 @@ export default function ProfileScreen() {
     ]);
   };
 
-  let content: React.ReactNode;
-
   if (loading) {
-    content = (
-      <View style={styles.centered}>
+    return (
+      <SafeAreaView style={[styles.container, styles.centered]}>
         <ActivityIndicator size="large" color={colors.accent} />
-      </View>
+      </SafeAreaView>
     );
-  } else if (error) {
-    content = (
-      <View style={styles.centered}>
-        <Text style={styles.message}>{ERROR_MESSAGES[error]}</Text>
+  }
+
+  if (error || !user) {
+    return (
+      <SafeAreaView style={[styles.container, styles.centered]}>
+        <Text style={styles.message}>{ERROR_MESSAGES[error ?? 'other']}</Text>
         <View style={styles.retry}>
           <Button label="Try again" onPress={retry} />
         </View>
-      </View>
-    );
-  } else if (!profile) {
-    content = (
-      <View style={styles.centered}>
-        <Text style={styles.message}>No profile saved yet</Text>
-      </View>
-    );
-  } else {
-    content = (
-      <View style={styles.body}>
-        <Text style={styles.subtitle}>
-          This is what we use to recommend your gear
-        </Text>
-        <View style={styles.card}>
-          <Row label="Height" value={formatHeight(profile.heightCm)} />
-          <Row label="Weight" value={formatWeight(profile.weightKg)} />
-          <Row label="Skill level" value={formatSkill(profile.skill)} />
-          <Row label="Region" value={profile.region} last />
-        </View>
-      </View>
+        {/* Still lets the user log out while the API is unreachable */}
+        <TouchableOpacity onPress={confirmLogOut} style={styles.fallbackLogOut}>
+          <Text style={styles.fallbackLogOutText}>Log Out</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.title}>Profile</Text>
-      </View>
 
-      <View style={styles.content}>{content}</View>
+        {/* Identity: avatar, name on top, region + skill bubble side by side below */}
+        <View style={styles.identity}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{getInitials(user.name)}</Text>
+          </View>
+          <View style={styles.identityText}>
+            <Text style={styles.name} numberOfLines={1}>
+              {user.name}
+            </Text>
+            {profile && (
+              <View style={styles.metaRow}>
+                <Text style={styles.region} numberOfLines={1}>
+                  {profile.region}
+                </Text>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>
+                    {profile.skill.toUpperCase()}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        </View>
 
-      <View style={styles.bottom}>
-        <Button label="Log Out" onPress={confirmLogOut} />
-      </View>
+        {/* Stats card */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Your stats</Text>
+          {profile ? (
+            <View style={styles.tilesRow}>
+              <StatTile
+                label="Height"
+                value={formatHeight(profile.heightCm).primary}
+                sub={formatHeight(profile.heightCm).secondary}
+              />
+              <StatTile
+                label="Weight"
+                value={formatWeight(profile.weightKg).primary}
+                sub={formatWeight(profile.weightKg).secondary}
+              />
+              <StatTile label="Skill" value={formatSkill(profile.skill)} />
+            </View>
+          ) : (
+            <Text style={styles.message}>No profile saved yet.</Text>
+          )}
+        </View>
+
+        <View style={styles.logOutWrap}>
+          <Button label="Log Out" variant="danger" onPress={confirmLogOut} />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
+  centered: { alignItems: 'center', justifyContent: 'center', padding: 24 },
 
-  header: { paddingHorizontal: 20, paddingTop: 8 },
   title: {
     fontFamily: fonts.display,
     fontSize: 34,
     lineHeight: 48,
     color: colors.textPrimary,
+    marginBottom: 8,
   },
 
-  content: { flex: 1 },
-  body: { paddingHorizontal: 20, paddingTop: 8 },
-  subtitle: {
-    fontFamily: fonts.text,
-    fontSize: 16,
+  identity: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
+  avatar: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: colors.accentSurface,
+    borderWidth: 2,
+    borderColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+  avatarText: { fontFamily: fonts.body, fontSize: 26, color: colors.accent },
+  identityText: { flex: 1 },
+  name: {
+    fontFamily: fonts.body,
+    fontSize: 26,
+    lineHeight: 38,
+    color: colors.textPrimary,
+  },
+  // Holds the region and the skill bubble so they sit side by side
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 4,
+  },
+  region: {
+    flexShrink: 1,
+    fontFamily: fonts.textBold,
+    fontSize: 17,
     color: colors.textSecondary,
-    marginBottom: 16,
+  },
+  badge: {
+    flexShrink: 0,
+    backgroundColor: colors.accentSurface,
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  badgeText: {
+    fontFamily: fonts.textBold,
+    fontSize: 12,
+    letterSpacing: 1,
+    color: colors.accent,
   },
 
   card: {
@@ -156,28 +242,46 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 20,
-    paddingHorizontal: 18,
+    padding: 18,
+    marginBottom: 16,
   },
-  row: { paddingVertical: 16 },
-  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowLabel: {
-    fontFamily: fonts.text,
-    fontSize: 14,
-    color: colors.textSecondary,
-    marginBottom: 2,
-  },
-  rowValue: {
+  cardTitle: {
     fontFamily: fonts.body,
-    fontSize: 24,
+    fontSize: 20,
     color: colors.textPrimary,
+    marginBottom: 14,
   },
 
-  centered: {
+  tilesRow: { flexDirection: 'row', gap: 10 },
+  tile: {
     flex: 1,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
   },
+  tileLabel: {
+    fontFamily: fonts.text,
+    fontSize: 12,
+    letterSpacing: 1,
+    color: colors.textSecondary,
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  tileValue: { fontFamily: fonts.body, fontSize: 22, color: colors.textPrimary },
+  tileSub: {
+    fontFamily: fonts.text,
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+
+  logOutWrap: { marginTop: 8 },
+
   message: {
     fontFamily: fonts.text,
     fontSize: 18,
@@ -185,6 +289,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   retry: { marginTop: 20, alignSelf: 'stretch' },
-
-  bottom: { paddingHorizontal: 20, paddingBottom: 16 },
+  fallbackLogOut: { marginTop: 20, padding: 8 },
+  fallbackLogOutText: {
+    fontFamily: fonts.textBold,
+    fontSize: 14,
+    color: colors.accent,
+  },
 });

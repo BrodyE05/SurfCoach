@@ -12,21 +12,29 @@ interface ButtonProps {
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
+  variant?: 'primary' | 'danger';
 }
 
-// This is a function that returns a button with a label, onPress, disabled, and loading
-export default function Button({ label, onPress, disabled = false, loading = false }: ButtonProps) {
+export default function Button({
+  label,
+  onPress,
+  disabled = false,
+  loading = false,
+  variant = 'primary',
+}: ButtonProps) {
+  const isDanger = variant === 'danger';
+
   return (
     <TouchableOpacity
-      style={[styles.button, disabled && styles.buttonDisabled]}
+      style={[styles.button, isDanger && styles.buttonDanger, disabled && styles.buttonDisabled]}
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color={colors.buttonText} />
+        <ActivityIndicator color={isDanger ? colors.error : colors.buttonText} />
       ) : (
-        <Text style={styles.text}>{label}</Text>
+        <Text style={[styles.text, isDanger && styles.textDanger]}>{label}</Text>
       )}
     </TouchableOpacity>
   );
@@ -47,5 +55,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     color: colors.buttonText,
     fontSize: 18,
+  },
+  buttonDanger: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.error,
+  },
+  textDanger: {
+    color: colors.error,
   },
 });
