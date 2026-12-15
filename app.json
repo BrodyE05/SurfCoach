@@ -24,7 +24,13 @@
     "plugins": [
       "expo-font",
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SurfCoach uses your location to show the surf spots closest to you."
+        }
+      ]
     ]
   }
 }

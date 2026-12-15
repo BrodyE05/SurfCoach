@@ -9,7 +9,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { lightColors as colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { useAuth } from '../../context/AuthContext';
@@ -24,6 +26,7 @@ import {
 } from '../../utils/profile';
 import { Button } from '../../ui';
 import ProfileEditor, { EditableField } from './components/ProfileEditor';
+import type { RootStackParamList } from '../../navigation/RootNavigator';
 
 type ErrorKind = 'offline' | 'other';
 
@@ -55,6 +58,7 @@ function StatTile({ label, value, sub, onPress }: StatTileProps) {
 }
 
 export default function ProfileScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { session, signOut } = useAuth();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -131,9 +135,19 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.title}>Profile</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>Profile</Text>
+          <TouchableOpacity
+            style={styles.settingsButton}
+            onPress={() => navigation.navigate('Settings')}
+            activeOpacity={0.7}
+            accessibilityLabel="Settings"
+          >
+            <Ionicons name="settings-outline" size={22} color={colors.accent} />
+          </TouchableOpacity>
+        </View>
 
-        {/* Identity: avatar; name, Change button, then region + skill bubble below */}
+        {/* Identity: avatar, name, then region and skill bubble below */}
         <View style={styles.identity}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{getInitials(user.name)}</Text>
@@ -142,14 +156,6 @@ export default function ProfileScreen() {
             <Text style={styles.name} numberOfLines={1}>
               {user.name}
             </Text>
-            <TouchableOpacity
-              style={styles.changeTap}
-              onPress={() => setEditing('name')}
-              activeOpacity={0.7}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Text style={styles.changeLink}>Change</Text>
-            </TouchableOpacity>
             {profile && (
               <View style={styles.metaRow}>
                 <TouchableOpacity
@@ -161,15 +167,11 @@ export default function ProfileScreen() {
                     {profile.region}
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.badge}
-                  onPress={() => setEditing('skill')}
-                  activeOpacity={0.7}
-                >
+                <View style={styles.badge}>
                   <Text style={styles.badgeText}>
                     {profile.skill.toUpperCase()}
                   </Text>
-                </TouchableOpacity>
+                </View>
               </View>
             )}
           </View>
@@ -230,12 +232,29 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
   centered: { alignItems: 'center', justifyContent: 'center', padding: 24 },
 
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
   title: {
+    flex: 1,
     fontFamily: fonts.display,
     fontSize: 34,
     lineHeight: 48,
     color: colors.textPrimary,
-    marginBottom: 8,
+  },
+  settingsButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 12,
   },
 
   identity: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
@@ -262,14 +281,6 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 38,
     color: colors.textPrimary,
-  },
-  changeTap: { alignSelf: 'flex-start' },
-  changeLink: {
-    fontFamily: fonts.textBold,
-    fontSize: 11,
-    letterSpacing: 1,
-    color: colors.accent,
-    textTransform: 'uppercase',
   },
   // Holds the region and the skill bubble so they sit side by side
   metaRow: {

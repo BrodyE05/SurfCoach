@@ -1,4 +1,4 @@
-import { get, patch } from './api';
+import { get, patch, post } from './api';
 
 export type User = {
   id: string;
@@ -14,4 +14,24 @@ export async function getMe(token: string): Promise<User> {
 
 export async function updateName(token: string, name: string): Promise<User> {
   return patch<User>('/users/me', { name }, token);
+}
+
+export async function changeEmail(
+  token: string,
+  email: string,
+  currentPassword: string,
+): Promise<User> {
+  return post<User>('/users/me/email', { email, current_password: currentPassword }, token);
+}
+
+export async function changePassword(
+  token: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  await post<void>(
+    '/users/me/password',
+    { current_password: currentPassword, new_password: newPassword },
+    token,
+  );
 }

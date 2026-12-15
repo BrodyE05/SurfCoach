@@ -22,12 +22,9 @@ import { lightColors as colors } from '../../theme/colors';
 import { fonts } from '../../theme/typography';
 import { signup } from '../../services/auth';
 import { useAuth } from '../../context/AuthContext';
+import { EMAIL_PATTERN, PASSWORD_HINT, passwordProblem } from '../../utils/validation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Signup'>;
-
-// Simple email shape check: something@something.something, no spaces.
-// The backend validates again; this just gives instant feedback.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SignupScreen({ navigation }: Props) {
   // Controlled inputs: React state is the single source of truth for what's typed.
@@ -43,7 +40,8 @@ export default function SignupScreen({ navigation }: Props) {
     if (name.trim() === '') return 'Enter your name.';
     if (name.trim().length > 50) return 'Name must be 50 characters or fewer.';
     if (!EMAIL_PATTERN.test(email.trim())) return 'Enter a valid email address.';
-    if (password.length < 8) return 'Password must be at least 8 characters.';
+    const passwordIssue = passwordProblem(password);
+    if (passwordIssue) return passwordIssue;
     return null;
   };
 
@@ -107,7 +105,7 @@ export default function SignupScreen({ navigation }: Props) {
 
           <Text style={styles.label}>Password</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, styles.passwordInput]}
             value={password}
             onChangeText={setPassword}
             placeholder="At least 8 characters"
@@ -116,6 +114,7 @@ export default function SignupScreen({ navigation }: Props) {
             autoCapitalize="none"
             autoCorrect={false}
           />
+          <Text style={styles.hint}>{PASSWORD_HINT}</Text>
 
           {/* Only rendered when there is an error message */}
           {error && <Text style={styles.error}>{error}</Text>}
@@ -169,6 +168,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
+    marginBottom: 20,
+  },
+  passwordInput: { marginBottom: 8 },
+  hint: {
+    fontFamily: fonts.text,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textSecondary,
     marginBottom: 20,
   },
   error: {
