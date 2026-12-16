@@ -3,7 +3,6 @@ import { useFonts as useSedgwickAve, SedgwickAve_400Regular } from '@expo-google
 import { useFonts as useNunito, Nunito_400Regular, Nunito_700Bold } from '@expo-google-fonts/nunito';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
-import { UserProfileProvider } from './src/context/UserProfileContext';
 import RootNavigator from './src/navigation/RootNavigator';
 import { AuthProvider } from './src/context/AuthContext';
 
@@ -17,13 +16,11 @@ export default function App() {
   }
 
   return (
-    <SafeAreaProvider>
+  <SafeAreaProvider>
     <AuthProvider>
-      <UserProfileProvider>
         <NavigationContainer>
           <RootNavigator />
         </NavigationContainer>
-      </UserProfileProvider>
     </AuthProvider>
   </SafeAreaProvider>
   );

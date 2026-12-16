@@ -26,7 +26,7 @@ const sand = {
     pale: '#cce0f4',
   };
   
-  // For light mode 
+  // Light mode colors
   export const lightColors = {
     background: sand[200],
     surface: sand[100],
@@ -40,17 +40,5 @@ const sand = {
     error: '#b3261e',
   };
   
-  // For dark mode
-  export const darkColors = {
-    background: sand[980],
-    surface: sand[920],
-    border: 'rgba(255,255,255,0.1)',
-    textPrimary: sand[100],
-    textSecondary: sand[500],
-    accent: wave.base,
-    accentSurface: wave.dark,
-    buttonBg: sand[600],
-    buttonText: sand[50],
-  };
-  
+  // May add dark mode later 
   export { sand, wave };
