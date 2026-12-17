@@ -11,6 +11,7 @@ import LoginScreen from '../screens/auth/LoginScreen';
 import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 import OnboardingScreen from '../screens/onboarding/OnboardingScreen';
 import SettingsScreen from '../screens/settings/SettingsScreen';
+import LessonScreen from '../screens/learn/LessonScreen';
 import MainTabs from './MainTabs';
 import { Button } from '../ui';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +27,7 @@ export type RootStackParamList = {
   Onboarding: undefined;
   MainTabs: undefined;
   Settings: undefined;
+  Lesson: { slug: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -85,6 +87,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Onboarding" component={OnboardingScreen} />
           <Stack.Screen name="MainTabs" component={MainTabs} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="Lesson" component={LessonScreen} />
         </>
       ) : (
         <>

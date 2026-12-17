@@ -23,10 +23,9 @@ import { getProfile, Profile } from '../../services/profile';
 import { getSpots, Spot } from '../../services/spots';
 import { Coords, getDeviceLocation } from '../../utils/location';
 import { DEFAULT_REGION, findRegion } from '../../utils/regions';
-import { Button } from '../../ui';
+import { Button, SkillDropdown, SkillFilter } from '../../ui';
 import SpotCard from './components/SpotCard';
 import SpotDetailModal from './components/SpotDetailModal';
-import SkillDropdown, { SkillFilter } from './components/SkillDropdown';
 
 type ErrorKind = 'no-profile' | 'offline' | 'other';
 
@@ -290,7 +289,12 @@ export default function SpotsScreen() {
           <Text style={styles.subtitle} numberOfLines={1}>
             {usingDevice ? 'Near your location' : `Near ${region.name}`}
           </Text>
-          <SkillDropdown value={filter} mySkill={profile.skill} onChange={setChoice} />
+          <SkillDropdown
+            title="Show spots for"
+            value={filter}
+            mySkill={profile.skill}
+            onChange={setChoice}
+          />
         </View>
       </View>
 

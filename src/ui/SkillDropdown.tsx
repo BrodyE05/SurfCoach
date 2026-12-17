@@ -1,9 +1,12 @@
+// src/ui/SkillDropdown.tsx
+// Skill level filter used by Spots and Learn.
+
 import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightColors as colors } from '../../../theme/colors';
-import { fonts } from '../../../theme/typography';
-import { SkillLevel } from '../../../services/spots';
+import { lightColors as colors } from '../theme/colors';
+import { fonts } from '../theme/typography';
+import { SkillLevel } from '../services/spots';
 
 export type SkillFilter = SkillLevel | 'all';
 
@@ -18,13 +21,15 @@ const labelFor = (value: SkillFilter) =>
   OPTIONS.find((o) => o.value === value)?.label ?? 'All levels';
 
 type Props = {
+  // Heading of the popup, like "Show spots for".
+  title: string;
   value: SkillFilter;
   // The user's own skill, so we can mark it in the list.
   mySkill: SkillLevel;
   onChange: (value: SkillFilter) => void;
 };
 
-export default function SkillDropdown({ value, mySkill, onChange }: Props) {
+export default function SkillDropdown({ title, value, mySkill, onChange }: Props) {
   const [open, setOpen] = useState(false);
 
   const choose = (next: SkillFilter) => {
@@ -52,7 +57,7 @@ export default function SkillDropdown({ value, mySkill, onChange }: Props) {
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
           {/* Empty onPress so taps on the sheet don't close it */}
           <Pressable style={styles.sheet} onPress={() => {}}>
-            <Text style={styles.sheetTitle}>Show spots for</Text>
+            <Text style={styles.sheetTitle}>{title}</Text>
             {OPTIONS.map((option) => {
               const active = option.value === value;
               return (

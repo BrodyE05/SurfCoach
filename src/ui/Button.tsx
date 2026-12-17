@@ -12,7 +12,7 @@ interface ButtonProps {
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  variant?: 'primary' | 'danger';
+  variant?: 'primary' | 'secondary' | 'danger';
 }
 
 export default function Button({
@@ -23,18 +23,30 @@ export default function Button({
   variant = 'primary',
 }: ButtonProps) {
   const isDanger = variant === 'danger';
+  const isSecondary = variant === 'secondary';
 
   return (
     <TouchableOpacity
-      style={[styles.button, isDanger && styles.buttonDanger, disabled && styles.buttonDisabled]}
+      style={[
+        styles.button,
+        isSecondary && styles.buttonSecondary,
+        isDanger && styles.buttonDanger,
+        disabled && styles.buttonDisabled,
+      ]}
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color={isDanger ? colors.error : colors.buttonText} />
+        <ActivityIndicator
+          color={isDanger ? colors.error : isSecondary ? colors.textPrimary : colors.buttonText}
+        />
       ) : (
-        <Text style={[styles.text, isDanger && styles.textDanger]}>{label}</Text>
+        <Text
+          style={[styles.text, isSecondary && styles.textSecondary, isDanger && styles.textDanger]}
+        >
+          {label}
+        </Text>
       )}
     </TouchableOpacity>
   );
@@ -55,6 +67,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     color: colors.buttonText,
     fontSize: 18,
+  },
+  buttonSecondary: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.buttonBg,
+  },
+  textSecondary: {
+    color: colors.textPrimary,
   },
   buttonDanger: {
     backgroundColor: colors.surface,
