@@ -1,5 +1,5 @@
 // src/navigation/RootNavigator.tsx
-// Logged out: Signup / Login / ForgotPassword.
+// Logged out: Signup / Login / ForgotPassword / ResetPassword.
 // Logged in: Onboarding or the tabs, depending on whether a profile exists.
 
 import React, { useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import SignupScreen from '../screens/auth/SignupScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
+import ResetPasswordScreen from '../screens/auth/ResetPasswordScreen';
 import OnboardingScreen from '../screens/onboarding/OnboardingScreen';
 import SettingsScreen from '../screens/settings/SettingsScreen';
 import LessonScreen from '../screens/learn/LessonScreen';
@@ -24,6 +25,7 @@ export type RootStackParamList = {
   Signup: undefined;
   Login: undefined;
   ForgotPassword: undefined;
+  ResetPassword: { email: string };
   Onboarding: undefined;
   MainTabs: undefined;
   Settings: undefined;
@@ -94,6 +96,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Signup" component={SignupScreen} />
           <Stack.Screen name="Login" component={LoginScreen} />
           <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+          <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
         </>
       )}
     </Stack.Navigator>

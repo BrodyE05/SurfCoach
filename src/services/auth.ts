@@ -1,15 +1,14 @@
 // src/services/auth.ts
 // All account-related network calls live here. Screens call these functions
-// and never touch fetch directly. signup() and login() call the real API;
-// requestPasswordReset() is still a stub until the email flow is built.
+// and never touch fetch directly.
+
 import { post } from './api';
-// The shape of a successful signup. Matches the planned API response
-// (user_id and access_token), converted to camelCase for the app.
+
+// What the app keeps after a successful signup or login.
 export interface AuthResult {
-    userId: string;
-    token: string;
-  }
-  
+  userId: string;
+  token: string;
+}
 
 // What the API sends back (snake_case, as FastAPI returns it).
 interface AuthResponse {
@@ -24,26 +23,28 @@ function toAuthResult(r: AuthResponse): AuthResult {
   return { userId: r.user_id, token: r.access_token };
 }
 
-  // Pauses for `ms` milliseconds. setTimeout takes a callback and returns
-  // nothing, so we wrap it in a Promise that resolves when the timer fires.
-  // That lets us write `await sleep(500)` like a real network wait.
-  function sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-  
-  // POST /auth/signup
-  export async function signup(email: string, password: string, name: string): Promise<AuthResult> {
-    return toAuthResult(await post<AuthResponse>('/auth/signup', { email, password, name }));
-  }
-  
-  // POST /auth/login
-  export async function login(email: string, password: string): Promise<AuthResult> {
-    return toAuthResult(await post<AuthResponse>('/auth/login', { email, password }));
-  }
-  
-  
-  // STUB password reset request. It always "succeeds", for the same reason:
-  // the response must not reveal whether an account exists for that email.
-  export async function requestPasswordReset(email: string): Promise<void> {
-    await sleep(500);
-  }
+// POST /auth/signup
+export async function signup(email: string, password: string, name: string): Promise<AuthResult> {
+  return toAuthResult(await post<AuthResponse>('/auth/signup', { email, password, name }));
+}
+
+// POST /auth/login
+export async function login(email: string, password: string): Promise<AuthResult> {
+  return toAuthResult(await post<AuthResponse>('/auth/login', { email, password }));
+}
+
+// POST /auth/forgot-password. The API emails a 6-digit code. It answers the
+// same way whether or not the email has an account, so this never reveals
+// which emails do.
+export async function requestPasswordReset(email: string): Promise<void> {
+  await post<unknown>('/auth/forgot-password', { email });
+}
+
+// POST /auth/reset-password. Sets the new password if the code is right.
+export async function resetPassword(
+  email: string,
+  code: string,
+  newPassword: string,
+): Promise<void> {
+  await post<void>('/auth/reset-password', { email, code, new_password: newPassword });
+}
