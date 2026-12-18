@@ -35,3 +35,7 @@ export async function changePassword(
     token,
   );
 }
+
+export async function deleteAccount(token: string, currentPassword: string): Promise<void> {
+  await post<void>('/users/me/delete', { current_password: currentPassword }, token);
+}

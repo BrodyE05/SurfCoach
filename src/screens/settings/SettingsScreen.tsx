@@ -20,6 +20,7 @@ import { getProfile, Profile } from '../../services/profile';
 import { Button } from '../../ui';
 import ProfileEditor from '../profile/components/ProfileEditor';
 import AccountEditor, { AccountField } from './components/AccountEditor';
+import DeleteAccountSheet from './components/DeleteAccountSheet';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
@@ -67,6 +68,7 @@ export default function SettingsScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ErrorKind | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const token = session?.token;
 
@@ -169,6 +171,14 @@ export default function SettingsScreen({ navigation }: Props) {
         </View>
       </ScrollView>
 
+      <View style={styles.footer}>
+        <Button
+          label="Delete account"
+          variant="danger"
+          onPress={() => setConfirmingDelete(true)}
+        />
+      </View>
+
       {profile && (
         <ProfileEditor
           field={profileField}
@@ -187,6 +197,12 @@ export default function SettingsScreen({ navigation }: Props) {
         onClose={() => setEditing(null)}
         onSaved={closeAndReload}
       />
+
+      <DeleteAccountSheet
+        visible={confirmingDelete}
+        token={token}
+        onClose={() => setConfirmingDelete(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -195,6 +211,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
   centered: { alignItems: 'center', justifyContent: 'center', padding: 24 },
+  footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 },
 
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
   backButton: {

@@ -1,5 +1,7 @@
 // src/screens/profile/components/EditSheet.tsx
-// A slide-up sheet with a title, content, an error line, Save and Cancel.
+// A slide-up sheet with a title, content, an error line, a save button and Cancel.
+// The save button says "Save" unless saveLabel changes it, and saveVariant="danger"
+// makes it the red outlined style for destructive actions.
 
 import React from 'react';
 import {
@@ -24,6 +26,8 @@ interface EditSheetProps {
   saving: boolean;
   canSave: boolean;
   error: string | null;
+  saveLabel?: string;
+  saveVariant?: 'primary' | 'danger';
   children: React.ReactNode;
 }
 
@@ -35,6 +39,8 @@ export default function EditSheet({
   saving,
   canSave,
   error,
+  saveLabel = 'Save',
+  saveVariant = 'primary',
   children,
 }: EditSheetProps) {
   return (
@@ -59,7 +65,8 @@ export default function EditSheet({
           {error && <Text style={styles.error}>{error}</Text>}
 
           <Button
-            label="Save"
+            label={saveLabel}
+            variant={saveVariant}
             onPress={onSave}
             loading={saving}
             disabled={!canSave}
